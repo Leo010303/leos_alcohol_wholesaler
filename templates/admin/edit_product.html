@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4">Edit Product</h1>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Edit Product Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Product Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ product.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ product.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="price" class="form-label">Price ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ product.price }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-control" id="category" name="category" required>
+                                <option value="beer" {% if product.category == 'beer' %}selected{% endif %}>Beer</option>
+                                <option value="wine" {% if product.category == 'wine' %}selected{% endif %}>Wine</option>
+                                <option value="spirits" {% if product.category == 'spirits' %}selected{% endif %}>Spirits</option>
+                                <option value="cider" {% if product.category == 'cider' %}selected{% endif %}>Cider</option>
+                                <option value="whisky" {% if product.category == 'whisky' %}selected{% endif %}>Whisky</option>
+                                <option value="vodka" {% if product.category == 'vodka' %}selected{% endif %}>Vodka</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="in_stock" name="in_stock" {% if product.in_stock %}checked{% endif %}>
+                            <label class="form-check-label" for="in_stock">In Stock</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Update Product</button>
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

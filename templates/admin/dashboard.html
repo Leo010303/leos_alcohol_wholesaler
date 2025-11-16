@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4">Admin Dashboard</h1>
+    
+    <div class="row mt-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Total Products</h5>
+                    <h2 class="card-text">{{ total_products }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Orders</h5>
+                    <h2 class="card-text">{{ pending_orders }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Total Payments</h5>
+                    <h2 class="card-text">{{ total_payments }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Verification</h5>
+                    <h2 class="card-text">{{ pending_payments }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('admin_products') }}" class="btn btn-primary">Manage Products</a>
+                    <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">View Orders</a>
+                    <a href="{{ url_for('admin_payments') }}" class="btn btn-info">View Payments</a>
+                    <a href="{{ url_for('admin_system_info') }}" class="btn btn-light">System Information</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">View Website</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Recent Orders</h6>
+                            <div class="list-group">
+                                {% if recent_orders %}
+                                    {% for order in recent_orders %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">Order #{{ order.id }}</h6>
+                                            <small>${{ "%.2f"|format(order.total_amount) }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ order.customer_name }}</p>
+                                        <small class="text-muted">
+                                            <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'success' if order.status == 'paid' else 'info' }}">
+                                                {{ order.status|title }}
+                                            </span>
+                                            • {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                        </small>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="list-group-item">
+                                        <p class="text-muted mb-0">No recent orders</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Pending Payments</h6>
+                            <div class="list-group">
+                                {% if pending_payments_list %}
+                                    {% for payment in pending_payments_list %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">Order #{{ payment.order.id }}</h6>
+                                            <small>${{ "%.2f"|format(payment.amount) }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ payment.order.customer_name }}</p>
+                                        <small class="text-muted">
+                                            Ref: {{ payment.ecocash_reference or 'Not submitted' }}
+                                            • {{ payment.ecocash_number }}
+                                        </small>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="list-group-item">
+                                        <p class="text-muted mb-0">No pending payments</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

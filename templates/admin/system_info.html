@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4">System Information</h1>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Server Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">System Name:</th>
+                            <td>{{ system_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Hostname:</th>
+                            <td>{{ hostname }}</td>
+                        </tr>
+                        <tr>
+                            <th>Platform:</th>
+                            <td>{{ platform_info }}</td>
+                        </tr>
+                        <tr>
+                            <th>Python Version:</th>
+                            <td>{{ python_version }}</td>
+                        </tr>
+                        <tr>
+                            <th>Current Time:</th>
+                            <td>{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Application Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">Application Name:</th>
+                            <td>Leos Alcohol Wholesaler</td>
+                        </tr>
+                        <tr>
+                            <th>Version:</th>
+                            <td>1.0</td>
+                        </tr>
+                        <tr>
+                            <th>Database:</th>
+                            <td>SQLite</td>
+                        </tr>
+                        <tr>
+                            <th>Framework:</th>
+                            <td>Flask</td>
+                        </tr>
+                        <tr>
+                            <th>Payment Method:</th>
+                            <td>EcoCash</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Dashboard</a>
+                    <a href="{{ url_for('admin_payments') }}" class="btn btn-secondary">Payments</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-info">View Website</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

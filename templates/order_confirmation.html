@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Order Confirmation</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h5>Thank you for your order!</h5>
+                        <p class="mb-0">Order #{{ order.id }} has been received and your payment details have been submitted.</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Order Details:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Order ID:</strong> #{{ order.id }}</li>
+                                <li><strong>Total Amount:</strong> ${{ "%.2f"|format(order.total_amount) }}</li>
+                                <li><strong>Payment Method:</strong> EcoCash</li>
+                                <li><strong>Status:</strong> 
+                                    <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'success' if order.status == 'paid' else 'info' }}">
+                                        {{ order.status|title }}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Delivery Information:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Name:</strong> {{ order.customer_name }}</li>
+                                <li><strong>Phone:</strong> {{ order.customer_phone }}</li>
+                                <li><strong>Address:</strong> {{ order.delivery_address }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    {% if payment and payment.ecocash_reference %}
+                    <div class="alert alert-info">
+                        <h6>Payment Reference Submitted:</h6>
+                        <p class="mb-0"><strong>{{ payment.ecocash_reference }}</strong></p>
+                        <small>We will verify this payment and contact you soon.</small>
+                    </div>
+                    {% endif %}
+                    
+                    <h6>Order Items:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items %}
+                                <tr>
+                                    <td>{{ item.product_name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ "%.2f"|format(item.price) }}</td>
+                                    <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">Continue Shopping</a>
+                        <a href="{{ url_for('products') }}" class="btn btn-outline-secondary">Browse More Products</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

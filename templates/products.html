@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>Our Products</h1>
+        
+        <!-- Category Filter -->
+        <div class="mb-4">
+            <a href="{{ url_for('products', category='all') }}" class="btn btn-outline-primary">All</a>
+            <a href="{{ url_for('products', category='beer') }}" class="btn btn-outline-primary">Beers</a>
+            <a href="{{ url_for('products', category='wine') }}" class="btn btn-outline-primary">Wines</a>
+            <a href="{{ url_for('products', category='cider') }}" class="btn btn-outline-primary">Ciders</a>
+        </div>
+
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text">{{ product.description }}</p>
+                        <p class="card-text"><strong>${{ "%.2f"|format(product.price) }}</strong></p>
+                        <span class="badge bg-{{ 'success' if product.in_stock else 'danger' }}">
+                            {{ 'In Stock' if product.in_stock else 'Out of Stock' }}
+                        </span>
+                        <span class="badge bg-secondary ms-1">{{ product.category }}</span>
+                    </div>
+                    {% if current_user.is_authenticated and not current_user.is_admin %}
+                    <div class="card-footer">
+                        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-sm">Order Now</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No products found in this category.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

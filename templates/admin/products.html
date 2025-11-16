@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Our Products</h1>
+            
+            <!-- Category Filter -->
+            <div class="mb-4">
+                <a href="{{ url_for('products', category='all') }}" class="btn btn-outline-primary {% if category == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('products', category='beer') }}" class="btn btn-outline-primary {% if category == 'beer' %}active{% endif %}">Beers</a>
+                <a href="{{ url_for('products', category='wine') }}" class="btn btn-outline-primary {% if category == 'wine' %}active{% endif %}">Wines</a>
+                <a href="{{ url_for('products', category='cider') }}" class="btn btn-outline-primary {% if category == 'cider' %}active{% endif %}">Ciders</a>
+                <a href="{{ url_for('products', category='spirits') }}" class="btn btn-outline-primary {% if category == 'spirits' %}active{% endif %}">Spirits</a>
+                <a href="{{ url_for('products', category='whisky') }}" class="btn btn-outline-primary {% if category == 'whisky' %}active{% endif %}">Whisky</a>
+                <a href="{{ url_for('products', category='vodka') }}" class="btn btn-outline-primary {% if category == 'vodka' %}active{% endif %}">Vodka</a>
+            </div>
+
+            {% if products %}
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted">{{ product.description }}</p>
+                            <p class="card-text"><strong class="text-primary">${{ "%.2f"|format(product.price) }}</strong></p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-{{ 'success' if product.in_stock else 'danger' }}">
+                                    {{ 'In Stock' if product.in_stock else 'Out of Stock' }}
+                                </span>
+                                <span class="badge bg-secondary ms-1">{{ product.category|title }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Add to Cart Button - Only shows for regular users when product is in stock -->
+                        {% if current_user.is_authenticated and not current_user.is_admin and product.in_stock %}
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary w-100">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </a>
+                        </div>
+                        {% elif not current_user.is_authenticated and product.in_stock %}
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary w-100">
+                                Login to Order
+                            </a>
+                        </div>
+                        {% elif current_user.is_admin %}
+                        <div class="card-footer bg-transparent">
+                            <small class="text-muted">Admin view - Use admin panel to manage products</small>
+                        </div>
+                        {% elif not product.in_stock %}
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-outline-secondary w-100" disabled>
+                                Out of Stock
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <h4>No products found</h4>
+                <p>No products available in this category at the moment.</p>
+                <a href="{{ url_for('products', category='all') }}" class="btn btn-primary">View All Products</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

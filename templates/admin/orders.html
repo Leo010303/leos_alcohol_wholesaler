@@ -1,0 +1,147 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4">Orders Management</h1>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">All Orders</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th>Phone</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.customer_name }}</td>
+                                    <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <small>
+                                            {% for item in order.items %}
+                                            {{ item.quantity }}x {{ item.product_name }}<br>
+                                            {% endfor %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'success' if order.status == 'paid' else 'info' if order.status == 'delivered' else 'secondary' }}">
+                                            {{ order.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.customer_phone }}</td>
+                                    <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#orderModal{{ order.id }}">
+                                            View Details
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Order Details Modal -->
+                                <div class="modal fade" id="orderModal{{ order.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Order #{{ order.id }} Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Customer Information:</h6>
+                                                        <p><strong>Name:</strong> {{ order.customer_name }}</p>
+                                                        <p><strong>Phone:</strong> {{ order.customer_phone }}</p>
+                                                        <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+                                                        {% if order.notes %}
+                                                        <p><strong>Notes:</strong> {{ order.notes }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Order Information:</h6>
+                                                        <p><strong>Total:</strong> ${{ "%.2f"|format(order.total_amount) }}</p>
+                                                        <p><strong>Status:</strong> 
+                                                            <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'success' if order.status == 'paid' else 'info' if order.status == 'delivered' else 'secondary' }}">
+                                                                {{ order.status|title }}
+                                                            </span>
+                                                        </p>
+                                                        <p><strong>Date:</strong> {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                                                    </div>
+                                                </div>
+                                                
+                                                <h6 class="mt-3">Order Items:</h6>
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Product</th>
+                                                            <th>Quantity</th>
+                                                            <th>Price</th>
+                                                            <th>Subtotal</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for item in order.items %}
+                                                        <tr>
+                                                            <td>{{ item.product_name }}</td>
+                                                            <td>{{ item.quantity }}</td>
+                                                            <td>${{ "%.2f"|format(item.price) }}</td>
+                                                            <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                                
+                                                {% if order.payments %}
+                                                <h6 class="mt-3">Payment Information:</h6>
+                                                {% for payment in order.payments %}
+                                                <div class="card">
+                                                    <div class="card-body">
+                                                        <p><strong>EcoCash Number:</strong> {{ payment.ecocash_number }}</p>
+                                                        <p><strong>Reference:</strong> {{ payment.ecocash_reference or 'Not submitted' }}</p>
+                                                        <p><strong>Status:</strong> 
+                                                            <span class="badge bg-{{ 'warning' if payment.status == 'pending' else 'info' if payment.status == 'submitted' else 'success' if payment.status == 'verified' else 'danger' }}">
+                                                                {{ payment.status|title }}
+                                                            </span>
+                                                        </p>
+                                                        {% if payment.submitted_at %}
+                                                        <p><strong>Submitted:</strong> {{ payment.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">No orders found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">EcoCash Payment Instructions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Order #{{ order.id }} - Total Amount: ${{ "%.2f"|format(order.total_amount) }}</h5>
+                        <p class="mb-0">Customer: {{ order.customer_name }} | Phone: {{ order.customer_phone }}</p>
+                    </div>
+                    
+                    <!-- Your Payment Details Section -->
+                    <div class="alert alert-success">
+                        <h6>💳 Make Payment To Our Official Number</h6>
+                        <p class="mb-1"><strong>Merchant EcoCash Number:</strong> 0786454599</p>
+                        <p class="mb-1"><strong>Merchant Name:</strong> Leos Alcohol Wholesaler</p>
+                        <p class="mb-0"><strong>Contact for Issues:</strong> 0786454599</p>
+                    </div>
+                    
+                    <h6>Please follow these steps to complete your payment:</h6>
+                    <ol class="mt-3">
+                        <li>Dial <strong>*151#</strong> on your EcoCash registered phone</li>
+                        <li>Select option 1: <strong>"Make Payment"</strong></li>
+                        <li>Select option 1: <strong>"Pay Merchant"</strong></li>
+                        <li>Enter Merchant Code: <strong class="text-success">0786454599</strong></li>
+                        <li>Enter Amount: <strong class="text-success">${{ "%.2f"|format(order.total_amount) }}</strong></li>
+                        <li>Enter Reference: <strong class="text-success">ORDER{{ order.id }}</strong></li>
+                        <li>Enter your EcoCash PIN to confirm the payment</li>
+                    </ol>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Important:</strong> You MUST use <strong>ORDER{{ order.id }}</strong> as your payment reference so we can identify your payment!
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>After making the payment, please submit your payment reference below:</h6>
+                    <form method="POST" action="{{ url_for('submit_payment', order_id=order.id) }}">
+                        <div class="mb-3">
+                            <label for="ecocash_reference" class="form-label">EcoCash Reference Number</label>
+                            <input type="text" class="form-control" id="ecocash_reference" 
+                                   name="ecocash_reference" required 
+                                   placeholder="Enter the reference number from your EcoCash SMS confirmation">
+                            <div class="form-text">This is the reference number you receive via SMS after payment (e.g., "RP1234567890")</div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">Submit Payment Details</button>
+                    </form>
+                    
+                    <div class="alert alert-light mt-3">
+                        <small>
+                            <strong>Note:</strong> Your order will be processed once we verify your EcoCash payment. 
+                            You'll receive a confirmation when your payment is verified and your order is ready for delivery.
+                            We will contact you at {{ order.customer_phone }} for delivery arrangements.
+                        </small>
+                    </div>
+                    
+                    <!-- Additional Contact Information -->
+                    <div class="alert alert-info mt-3">
+                        <h6>📞 Need Help?</h6>
+                        <p class="mb-1">If you have any issues with the payment process:</p>
+                        <ul class="mb-1">
+                            <li>Call us at: <strong>0786454599</strong></li>
+                            <li>WhatsApp: <strong>0786454599</strong></li>
+                            <li>Email: leosalcohol@leos.com</li>
+                        </ul>
+                        <p class="mb-0">We're here to help you complete your order successfully!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
